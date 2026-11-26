@@ -1,0 +1,202 @@
+// ===== Дані: змінюйте тут, сторінка оновиться сама =====
+// Ціни демонстраційні: за роботу на легковому авто, без запчастин.
+const SERVICES = [
+  { id: "diag",   name: "Комп'ютерна діагностика",        time: "30 хв",  price: 500 },
+  { id: "oil",    name: "Заміна мастила й фільтра",        time: "40 хв",  price: 450 },
+  { id: "pads",   name: "Заміна гальмівних колодок (вісь)", time: "1 год",  price: 700 },
+  { id: "align",  name: "Розвал-сходження",                time: "1 год",  price: 800 },
+  { id: "tires",  name: "Шиномонтаж (комплект)",           time: "40 хв",  price: 900 },
+  { id: "susp",   name: "Діагностика ходової",             time: "30 хв",  price: 400 },
+  { id: "to",     name: "Планове ТО",                      time: "2 год",  price: 1500 },
+];
+
+// Коефіцієнт до ціни залежно від типу авто
+const CAR_CLASSES = [
+  { id: "sedan",     name: "Легкове",     k: 1.0 },
+  { id: "suv",       name: "Кросовер",    k: 1.2 },
+  { id: "van",       name: "Мікроавтобус", k: 1.4 },
+];
+
+// ===== Допоміжні функції =====
+const fmt = (n) => Math.round(n).toLocaleString("uk-UA") + " грн";
+const $ = (sel) => document.querySelector(sel);
+
+// Та сама перевірка, що й у Telegram-боті: тільки українські мобільні номери
+const MOBILE_CODES = ["50", "66", "75", "95", "99", "67", "68", "77", "96", "97", "98", "63", "73", "93", "91", "92", "94", "89"];
+function normalizeUaPhone(raw) {
+  if (!raw || !/^[\d\s\-()+]+$/.test(raw.trim())) return null;
+  const digits = raw.replace(/\D/g, "");
+  let national;
+  if (digits.length === 12 && digits.startsWith("380")) national = digits.slice(3);
+  else if (digits.length === 10 && digits.startsWith("0")) national = digits.slice(1);
+  else return null;
+  return MOBILE_CODES.includes(national.slice(0, 2)) ? "+380" + national : null;
+}
+
+// Чи просив користувач менше руху (налаштування системи)
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// ===== Прайс =====
+$("#price-body").innerHTML = SERVICES.map((s) => `
+  <tr><td>${s.name}</td><td>${s.time}</td><td class="num">від ${fmt(s.price)}</td></tr>
+`).join("");
+
+// Ціна й час діагностики в блоці «Що входить» — теж із SERVICES
+const diag = SERVICES.find((s) => s.id === "diag");
+$("#diag-price").textContent = fmt(diag.price);
+$("#diag-time").textContent = `${diag.time}, легкове авто`;
+
+// ===== Калькулятор-наряд =====
+$("#car-class").innerHTML = CAR_CLASSES.map((c, i) => `
+  <label><input type="radio" name="car-class" value="${c.id}" ${i === 0 ? "checked" : ""}>${c.name}</label>
+`).join("");
+
+// --i — порядковий номер рядка: CSS бере його для затримки появи
+$("#work-list").innerHTML = SERVICES.map((s, i) => `
+  <li style="--i:${i}">
+    <label class="work-item">
+      <input type="checkbox" name="work" value="${s.id}">
+      <span>${s.name}</span>
+      <span class="work-price" data-id="${s.id}"></span>
+    </label>
+  </li>
+`).join("");
+
+$("#ticket-no").textContent = String(Math.floor(Math.random() * 9000) + 1000);
+
+function currentClass() {
+  const id = document.querySelector('input[name="car-class"]:checked').value;
+  return CAR_CLASSES.find((c) => c.id === id);
+}
+const currentK = () => currentClass().k;
+
+function selectedServices() {
+  return [...document.querySelectorAll('input[name="work"]:checked')]
+    .map((el) => SERVICES.find((s) => s.id === el.value));
+}
+
+const calcTotal = () => selectedServices().reduce((sum, s) => sum + s.price * currentK(), 0);
+
+// ===== Лічильник суми =====
+// shownTotal — число, яке зараз видно на екрані (під час анімації воно дробове).
+let shownTotal = 0;
+let frameId = null;
+
+function animateTotal(to) {
+  const out = $("#total");
+  cancelAnimationFrame(frameId);           // якщо попередня анімація ще йде — зупиняємо
+  if (reduceMotion.matches) {              // менше руху: одразу фінальна сума
+    shownTotal = to;
+    out.textContent = fmt(to);
+    return;
+  }
+  const from = shownTotal;
+  const start = performance.now();
+  const duration = 400;                    // мс
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);  // прогрес від 0 до 1
+    const eased = 1 - Math.pow(1 - t, 3);             // спершу швидко, наприкінці повільно
+    shownTotal = from + (to - from) * eased;
+    out.textContent = fmt(shownTotal);
+    if (t < 1) frameId = requestAnimationFrame(step);
+  }
+  frameId = requestAnimationFrame(step);
+}
+
+function updateTicket() {
+  const k = currentK();
+  // ціни в рядках наряду з урахуванням типу авто
+  document.querySelectorAll(".work-price").forEach((el) => {
+    const s = SERVICES.find((x) => x.id === el.dataset.id);
+    el.textContent = fmt(s.price * k);
+  });
+
+  const chosen = selectedServices();
+  const total = calcTotal();
+  animateTotal(total);
+  $("#total-live").textContent = chosen.length ? `Вартість робіт: ${fmt(total)}` : "";
+  $("#cta-total").textContent = chosen.length ? ` · ${fmt(total)}` : "";
+  $("#to-booking").disabled = chosen.length === 0;
+  $("#total-note").textContent = chosen.length === 0
+    ? "Позначте хоча б одну роботу."
+    : `${chosen.length} ${plural(chosen.length, ["робота", "роботи", "робіт"])}. Запчастини оплачуються окремо, остаточну ціну погоджуємо після діагностики.`;
+}
+
+function plural(n, [one, few, many]) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+
+$("#calc").addEventListener("change", updateTicket);
+updateTicket();
+
+// Кнопка «Записатися з цим нарядом» переносить роботи у форму.
+// Суму беремо з розрахунку, а не з екрана: під час анімації там проміжне число.
+function moveTicketToForm() {
+  const lines = selectedServices().map((s) => `• ${s.name}`);
+  $("#f-works").value = `Тип авто: ${currentClass().name}\n${lines.join("\n")}\nОрієнтовно: ${fmt(calcTotal())}`;
+  $("#booking").scrollIntoView();
+  $("#f-name").focus({ preventScroll: true });
+}
+$("#to-booking").addEventListener("click", moveTicketToForm);
+
+// Нижня панель на телефоні: якщо роботи вже вибрані — теж переносимо наряд
+$("#mobile-book").addEventListener("click", (e) => {
+  if (selectedServices().length === 0) return; // звичайний перехід до форми
+  e.preventDefault();
+  moveTicketToForm();
+});
+
+// Ховаємо нижню панель, коли форма запису на екрані — щоб не закривала кнопку
+const mobileCta = $("#mobile-cta");
+new IntersectionObserver(([entry]) => {
+  mobileCta.classList.toggle("is-hidden", entry.isIntersecting);
+}).observe($("#booking"));
+
+// ===== Форма запису =====
+const dateInput = $("#f-date");
+const today = new Date();
+// дата у форматі РРРР-ММ-ДД за місцевим часом (toISOString дав би дату за UTC)
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+dateInput.min = iso(today);
+dateInput.max = iso(new Date(today.getTime() + 30 * 864e5));
+
+function setError(input, errorEl, message) {
+  input.setAttribute("aria-invalid", message ? "true" : "false");
+  errorEl.textContent = message;
+  return !message;
+}
+
+$("#booking-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#f-name");
+  const phone = $("#f-phone");
+
+  const okName = setError(name, $("#e-name"),
+    name.value.trim().length >= 2 ? "" : "Вкажіть ім'я — щонайменше 2 літери.");
+  const normalized = normalizeUaPhone(phone.value);
+  const okPhone = setError(phone, $("#e-phone"),
+    normalized ? "" : "Вкажіть український мобільний номер, наприклад 067 123 45 67.");
+  const okDate = setError(dateInput, $("#e-date"),
+    dateInput.value ? "" : "Оберіть дату візиту.");
+
+  if (!(okName && okPhone && okDate)) {
+    document.querySelector('[aria-invalid="true"]').focus();
+    return;
+  }
+
+  // Демо: заявка нікуди не надсилається. У робочій версії тут буде відправка
+  // в Telegram-бот власника або на пошту.
+  const date = new Date(dateInput.value).toLocaleDateString("uk-UA", { day: "numeric", month: "long" });
+  const success = $("#form-success");
+  $("#form-success-text").textContent = `Заявку прийнято. Передзвонимо на ${normalized} і підтвердимо візит ${date}.`;
+  success.hidden = false;
+  // перезапуск анімації: прибрали клас, змусили браузер «помітити» це, додали знову
+  success.classList.remove("is-shown");
+  void success.offsetWidth;
+  success.classList.add("is-shown");
+  e.target.reset();
+  updateTicket();
+});

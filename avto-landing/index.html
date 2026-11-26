@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>СТО «Гвинт» — ремонт авто у Хмельницькому</title>
+  <meta name="description" content="Діагностика, ТО, гальма, ходова. Порахуйте вартість ремонту онлайн і запишіться на зручний час.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Іконка-галочка: малюємо один раз, далі використовуємо через <use> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z" fill="currentColor"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href="#top" aria-label="СТО Гвинт, на початок сторінки">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>
+        <span>Гвинт</span>
+      </a>
+      <nav class="nav" aria-label="Розділи сторінки">
+        <a href="#prices">Ціни</a>
+        <a href="#diagnostics">Діагностика</a>
+        <a href="#warranty">Гарантія</a>
+        <a href="#faq">Питання</a>
+        <a href="#contacts">Контакти</a>
+      </nav>
+      <a class="header-phone" href="tel:+380000000000">+380 00 000 00 00</a>
+      <a class="btn btn-primary btn-small header-cta" href="#booking">Записатися</a>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- Перший екран: заголовок і гарантії + калькулятор-наряд -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Автосервіс у Хмельницькому · <span class="nowrap">Пн–Сб 8:00–19:00</span></p>
+          <h1>Ремонт авто з ціною, яку видно до початку робіт</h1>
+          <p class="lead">Позначте роботи в наряді — і побачите вартість одразу. Після діагностики майстер погодить із вами кожну позицію, і сума в рахунку не зміниться без вашого «так».</p>
+          <ul class="promises">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Ціна в наряді — до початку ремонту</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>6 місяців гарантії на роботи</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Комп'ютерна діагностика за 30 хвилин</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#booking">Записатися на ремонт</a>
+            <a class="hero-phone" href="tel:+380000000000">
+              <svg aria-hidden="true"><use href="#i-phone"/></svg>
+              <span>+380 00 000 00 00<small>Підтверджуємо запис за 15 хвилин</small></span>
+            </a>
+          </div>
+        </div>
+
+        <form class="ticket" id="calc" aria-labelledby="ticket-title">
+          <div class="ticket-head">
+            <h2 id="ticket-title">Наряд на ремонт</h2>
+            <span class="ticket-no">№ <span id="ticket-no">0001</span></span>
+          </div>
+
+          <fieldset class="car-class">
+            <legend>Тип авто</legend>
+            <div class="segmented" id="car-class"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Роботи</legend>
+            <ul class="work-list" id="work-list"></ul>
+          </fieldset>
+
+          <div class="ticket-total">
+            <span>Вартість робіт</span>
+            <output id="total" for="work-list">0 грн</output>
+          </div>
+          <!-- Для екранних читачів: озвучуємо лише фінальну суму, а не кожен кадр лічильника -->
+          <p class="sr-only" id="total-live" aria-live="polite"></p>
+          <p class="ticket-note" id="total-note">Позначте хоча б одну роботу.</p>
+          <button type="button" class="btn btn-primary btn-block" id="to-booking" disabled>Записатися з цим нарядом</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Чому нам довіряють -->
+    <section class="section section-white" id="why">
+      <div class="wrap split">
+        <div class="split-head">
+          <h2 class="section-title">Чому нам довіряють</h2>
+          <p class="section-sub">Ми не обіцяємо «найнижчих цін». Обіцяємо, що ви знатимете, за що платите.</p>
+        </div>
+        <ul class="reasons">
+          <li>
+            <h3>Ціна не змінюється без вашого «так»</h3>
+            <p>Кожну позицію наряду погоджуємо до початку робіт. Якщо під час ремонту знайдемо ще щось — спершу зателефонуємо.</p>
+          </li>
+          <li>
+            <h3>Огляд при вас</h3>
+            <p>Можете бути поруч, поки майстер оглядає авто, і побачити несправність на власні очі.</p>
+          </li>
+          <li>
+            <h3>Повертаємо замінені деталі</h3>
+            <p>Усе, що зняли з авто, віддаємо вам. Так видно, що заміна справді була.</p>
+          </li>
+          <li>
+            <h3>Можна зі своїми запчастинами</h3>
+            <p>Привезіть свої або замовте через нас — ціна робіт від цього не зміниться.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Що входить у діагностику -->
+    <section class="section" id="diagnostics">
+      <div class="wrap split">
+        <div>
+          <h2 class="section-title">Що входить у комп'ютерну діагностику</h2>
+          <ul class="checklist">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Зчитуємо й розшифровуємо коди помилок усіх блоків керування</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Перевіряємо роботу двигуна наживо: датчики, запалювання, паливна система</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Тестуємо акумулятор і систему зарядки</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Пояснюємо результат простими словами, без «там усе погано»</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Видаємо письмовий висновок із переліком робіт і цін</li>
+          </ul>
+        </div>
+        <aside class="diag-card" aria-label="Вартість діагностики">
+          <p class="diag-label">Вартість</p>
+          <p class="diag-price" id="diag-price"></p>
+          <p class="diag-time" id="diag-time"></p>
+          <p class="diag-note">Висновок залишається у вас — з ним можна поїхати й до іншого сервісу.</p>
+          <a class="btn btn-primary btn-block" href="#booking">Записатися на діагностику</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Прайс -->
+    <section class="section section-white" id="prices">
+      <div class="wrap">
+        <h2 class="section-title">Ціни на роботи</h2>
+        <p class="section-sub">Ціна за роботу на легковому авто. Запчастини — окремо: можете привезти свої або замовити через нас.</p>
+        <table class="price-table">
+          <thead>
+            <tr><th scope="col">Робота</th><th scope="col">Час</th><th scope="col" class="num">Ціна</th></tr>
+          </thead>
+          <tbody id="price-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Процес -->
+    <section class="section section-dark" id="how">
+      <div class="wrap">
+        <h2 class="section-title">Як ми працюємо</h2>
+        <ol class="steps">
+          <li>
+            <h3>Заявка</h3>
+            <p>Залишаєте заявку на сайті або телефонуєте. Підтверджуємо час протягом 15 хвилин.</p>
+          </li>
+          <li>
+            <h3>Діагностика</h3>
+            <p>Майстер оглядає авто при вас і показує, що саме потребує ремонту.</p>
+          </li>
+          <li>
+            <h3>Погодження</h3>
+            <p>Отримуєте наряд із переліком робіт і цін. Починаємо тільки після вашого підтвердження.</p>
+          </li>
+          <li>
+            <h3>Видача</h3>
+            <p>Повертаємо замінені деталі, пояснюємо, що зроблено, і даємо гарантію на роботи.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Гарантія -->
+    <section class="section" id="warranty">
+      <div class="wrap">
+        <div class="warranty-head">
+          <p class="warranty-big">6 міс</p>
+          <div>
+            <h2 class="section-title">Гарантія на роботи</h2>
+            <p class="section-sub">Діє з дня видачі авто. Номер наряду, за яким ви звертаєтеся, є у вашому рахунку.</p>
+          </div>
+        </div>
+        <div class="warranty-cols">
+          <div>
+            <h3>Що покриває</h3>
+            <ul>
+              <li>Повторний ремонт того самого вузла, якщо несправність повернулася через нашу роботу — безкоштовно.</li>
+              <li>Запчастини, куплені через нас: обмін за гарантією виробника оформлюємо самі.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Що не покриває</h3>
+            <ul>
+              <li>Самі запчастини, які ви привезли, — але наша робота з ними під гарантією.</li>
+              <li>Поломки після ДТП або ремонту цього вузла в іншому сервісі.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Як звернутися</h3>
+            <ul>
+              <li>Зателефонуйте й назвіть номер наряду.</li>
+              <li>Призначимо огляд найближчим робочим днем.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Часті питання -->
+    <section class="section section-white" id="faq">
+      <div class="wrap split">
+        <div class="split-head">
+          <h2 class="section-title">Часті питання</h2>
+          <p class="section-sub">Не знайшли відповіді? Зателефонуйте — <a href="tel:+380000000000">+380 00 000 00 00</a>.</p>
+        </div>
+        <div class="faq">
+          <details class="faq-item">
+            <summary>Чи зміниться ціна після діагностики?</summary>
+            <div class="faq-answer"><p>Ціна в калькуляторі — за роботу без запчастин. Остаточну суму ви бачите в наряді до початку ремонту. Без вашого підтвердження ми нічого не робимо й не додаємо.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Можна привезти свої запчастини?</summary>
+            <div class="faq-answer"><p>Так. Ціна робіт така сама. На нашу роботу діє гарантія, а за якість самої деталі відповідає продавець, у якого ви її купили.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Чому для кросовера й мікроавтобуса ціна вища?</summary>
+            <div class="faq-answer"><p>Більші колеса, важчі вузли й більше часу на ту саму роботу. Різницю видно в наряді, коли перемикаєте тип авто.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Скільки часу займає ремонт?</summary>
+            <div class="faq-answer"><p>Час кожної роботи вказаний у прайсі. Якщо після діагностики потрібен складніший ремонт, строк називаємо разом із ціною — до початку робіт.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Можна бути поруч під час огляду?</summary>
+            <div class="faq-answer"><p>Так. Майстер покаже несправність на підйомнику й пояснить, що терміново, а що може зачекати.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>Як швидко ви підтвердите запис?</summary>
+            <div class="faq-answer"><p>Протягом 15 хвилин у робочий час: Пн–Сб з 8:00 до 19:00. Заявку, залишену ввечері, підтвердимо наступного ранку.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Запис -->
+    <section class="section" id="booking">
+      <div class="wrap booking-grid">
+        <div>
+          <h2 class="section-title">Запис на ремонт</h2>
+          <p class="section-sub">Залиште контакти — передзвонимо й підтвердимо час.</p>
+        </div>
+
+        <form class="booking-form" id="booking-form" novalidate>
+          <div class="field">
+            <label for="f-name">Ім'я</label>
+            <input id="f-name" name="name" type="text" autocomplete="given-name" required minlength="2" maxlength="50">
+            <p class="field-error" id="e-name"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Телефон</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="067 123 45 67" required>
+            <p class="field-error" id="e-phone"></p>
+          </div>
+          <div class="field">
+            <label for="f-car">Марка й модель</label>
+            <input id="f-car" name="car" type="text" placeholder="Наприклад, Skoda Octavia 2015" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="f-date">Бажана дата</label>
+            <input id="f-date" name="date" type="date" required>
+            <p class="field-error" id="e-date"></p>
+          </div>
+          <div class="field field-wide">
+            <label for="f-works">Що потрібно зробити</label>
+            <textarea id="f-works" name="works" rows="3" placeholder="Опишіть проблему або перенесіть наряд з калькулятора"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block field-wide">Надіслати заявку</button>
+          <div class="form-success field-wide" id="form-success" role="status" hidden>
+            <svg class="success-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p id="form-success-text"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Контакти -->
+    <section class="section section-contacts" id="contacts">
+      <div class="wrap contacts-grid">
+        <div>
+          <h2 class="section-title">Контакти</h2>
+          <dl class="contact-list">
+            <dt>Адреса</dt><dd>м. Хмельницький, вул. Прикладна, 47</dd>
+            <dt>Телефон</dt><dd><a href="tel:+380000000000">+380 00 000 00 00</a></dd>
+            <dt>Графік</dt><dd>Пн–Сб 8:00–19:00, Нд — вихідний</dd>
+          </dl>
+        </div>
+        <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=Хмельницький" target="_blank" rel="noopener">Відкрити на карті</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>СТО «Гвинт» — демо-проєкт для портфоліо. Назва, адреса й ціни вигадані.</p>
+    </div>
+  </footer>
+
+  <!-- Нижня панель на телефоні: дзвінок і запис завжди під рукою -->
+  <div class="mobile-cta" id="mobile-cta">
+    <a class="mobile-cta-phone" href="tel:+380000000000" aria-label="Зателефонувати: +380 00 000 00 00">
+      <svg aria-hidden="true"><use href="#i-phone"/></svg>
+    </a>
+    <a class="btn btn-primary mobile-cta-book" id="mobile-book" href="#booking">Записатися<span id="cta-total"></span></a>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
