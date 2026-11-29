@@ -22,7 +22,7 @@ const CAR_CLASSES = [
 const FORM_ENDPOINT = "https://gvynt-form.xdddvslch.workers.dev";
 
 // ===== Допоміжні функції =====
-const fmt = (n) => Math.round(n).toLocaleString("uk-UA") + " грн";і
+const fmt = (n) => Math.round(n).toLocaleString("uk-UA") + " грн";
 const $ = (sel) => document.querySelector(sel);
 
 // Та сама перевірка, що й у Telegram-боті: тільки українські мобільні номери
