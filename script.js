@@ -19,10 +19,10 @@ const CAR_CLASSES = [
 
 // Адреса Cloudflare Worker, який пересилає заявки власнику в Telegram.
 // Порожній рядок = демо-режим: форма лише показує підтвердження й нікуди не надсилає.
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINT = "https://gvynt-form.xdddvslch.workers.dev";
 
 // ===== Допоміжні функції =====
-const fmt = (n) => Math.round(n).toLocaleString("uk-UA") + " грн";
+const fmt = (n) => Math.round(n).toLocaleString("uk-UA") + " грн";і
 const $ = (sel) => document.querySelector(sel);
 
 // Та сама перевірка, що й у Telegram-боті: тільки українські мобільні номери
