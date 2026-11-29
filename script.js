@@ -17,6 +17,10 @@ const CAR_CLASSES = [
   { id: "van",       name: "Мікроавтобус", k: 1.4 },
 ];
 
+// Адреса Cloudflare Worker, який пересилає заявки власнику в Telegram.
+// Порожній рядок = демо-режим: форма лише показує підтвердження й нікуди не надсилає.
+const FORM_ENDPOINT = "";
+
 // ===== Допоміжні функції =====
 const fmt = (n) => Math.round(n).toLocaleString("uk-UA") + " грн";
 const $ = (sel) => document.querySelector(sel);
@@ -169,11 +173,16 @@ function setError(input, errorEl, message) {
   return !message;
 }
 
-$("#booking-form").addEventListener("submit", (e) => {
+$("#booking-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const form = e.target;
   const name = $("#f-name");
   const phone = $("#f-phone");
+  const button = form.querySelector('button[type="submit"]');
+  const formError = $("#form-error");
+  formError.textContent = "";
 
+  // 1. Перевірка в браузері: швидка підказка клієнту, ще до відправки
   const okName = setError(name, $("#e-name"),
     name.value.trim().length >= 2 ? "" : "Вкажіть ім'я — щонайменше 2 літери.");
   const normalized = normalizeUaPhone(phone.value);
@@ -187,8 +196,41 @@ $("#booking-form").addEventListener("submit", (e) => {
     return;
   }
 
-  // Демо: заявка нікуди не надсилається. У робочій версії тут буде відправка
-  // в Telegram-бот власника або на пошту.
+  // 2. Відправка на сервер (якщо адресу Worker вказано)
+  if (FORM_ENDPOINT) {
+    button.disabled = true;
+    const buttonText = button.textContent;
+    button.textContent = "Надсилаємо…";
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.value,
+          phone: normalized,
+          car: $("#f-car").value,
+          date: dateInput.value,
+          works: $("#f-works").value,
+          website: form.website.value, // пастка для ботів, у людей завжди порожня
+        }),
+        signal: AbortSignal.timeout(10000), // не чекаємо довше 10 секунд
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Сервер не прийняв заявку");
+      }
+    } catch (err) {
+      formError.textContent = "Не вдалося надіслати заявку. Перевірте інтернет або зателефонуйте нам: +380\u00A000\u00A0000\u00A000\u00A000.";
+      console.error("Помилка відправки форми:", err);
+      return;
+    } finally {
+      // finally виконується в будь-якому разі: і після успіху, і після помилки
+      button.disabled = false;
+      button.textContent = buttonText;
+    }
+  }
+
+  // 3. Успіх: показуємо підтвердження
   const date = new Date(dateInput.value).toLocaleDateString("uk-UA", { day: "numeric", month: "long" });
   const success = $("#form-success");
   $("#form-success-text").textContent = `Заявку прийнято. Передзвонимо на ${normalized} і підтвердимо візит ${date}.`;
@@ -197,6 +239,6 @@ $("#booking-form").addEventListener("submit", (e) => {
   success.classList.remove("is-shown");
   void success.offsetWidth;
   success.classList.add("is-shown");
-  e.target.reset();
+  form.reset();
   updateTicket();
 });

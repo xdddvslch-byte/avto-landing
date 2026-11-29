@@ -282,7 +282,13 @@
             <label for="f-works">Що потрібно зробити</label>
             <textarea id="f-works" name="works" rows="3" placeholder="Опишіть проблему або перенесіть наряд з калькулятора"></textarea>
           </div>
+          <!-- Пастка для ботів: поле приховане від людей, боти заповнюють усі поля підряд -->
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Не заповнюйте це поле</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <button type="submit" class="btn btn-primary btn-block field-wide">Надіслати заявку</button>
+          <p class="field-error field-wide" id="form-error" role="alert"></p>
           <div class="form-success field-wide" id="form-success" role="status" hidden>
             <svg class="success-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <p id="form-success-text"></p>
