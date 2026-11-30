@@ -19,7 +19,8 @@ const CAR_CLASSES = [
 
 // Контакти: змінюєте тут — і оновлюються всі кнопки на сторінці (телефон, Telegram, Viber)
 const CONTACTS = {
-  phone: "+380000000000",
+  phone: "+380000000000",                            // для посилань: лише + і цифри
+  phoneText: "+380 00 000 00 00",                     // як номер показується на сторінці
   telegram: "https://t.me/+380000000000",           // або https://t.me/username
   viber: "viber://chat?number=%2B380000000000",       // %2B — це закодований «+»
 };
@@ -34,6 +35,12 @@ document.querySelectorAll("[data-contact]").forEach((link) => {
   if (type === "phone") link.href = "tel:" + CONTACTS.phone;
   else if (CONTACTS[type]) link.href = CONTACTS[type];
 });
+// І текст номера, який бачить людина
+document.querySelectorAll("[data-phone-text]").forEach((el) => {
+  el.textContent = CONTACTS.phoneText;
+});
+// Нерозривні пробіли (\u00A0), щоб номер не розривався на два рядки
+const phoneNoBreak = CONTACTS.phoneText.replace(/ /g, "\u00A0");
 
 // ===== Допоміжні функції =====
 const fmt = (n) => Math.round(n).toLocaleString("uk-UA") + " грн";
@@ -234,7 +241,7 @@ $("#booking-form").addEventListener("submit", async (e) => {
         throw new Error(result.error || "Сервер не прийняв заявку");
       }
     } catch (err) {
-      formError.textContent = "Не вдалося надіслати заявку. Перевірте інтернет або зателефонуйте нам: +380\u00A000\u00A0000\u00A000\u00A000.";
+      formError.textContent = `Не вдалося надіслати заявку. Перевірте інтернет або зателефонуйте нам: ${phoneNoBreak}.`;
       console.error("Помилка відправки форми:", err);
       return;
     } finally {
