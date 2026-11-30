@@ -17,9 +17,23 @@ const CAR_CLASSES = [
   { id: "van",       name: "Мікроавтобус", k: 1.4 },
 ];
 
+// Контакти: змінюєте тут — і оновлюються всі кнопки на сторінці (телефон, Telegram, Viber)
+const CONTACTS = {
+  phone: "+380000000000",
+  telegram: "https://t.me/+380000000000",           // або https://t.me/username
+  viber: "viber://chat?number=%2B380000000000",       // %2B — це закодований «+»
+};
+
 // Адреса Cloudflare Worker, який пересилає заявки власнику в Telegram.
 // Порожній рядок = демо-режим: форма лише показує підтвердження й нікуди не надсилає.
 const FORM_ENDPOINT = "https://gvynt-form.xdddvslch.workers.dev";
+
+// Підставляємо контакти в усі елементи з атрибутом data-contact
+document.querySelectorAll("[data-contact]").forEach((link) => {
+  const type = link.dataset.contact;          // "phone", "telegram" або "viber"
+  if (type === "phone") link.href = "tel:" + CONTACTS.phone;
+  else if (CONTACTS[type]) link.href = CONTACTS[type];
+});
 
 // ===== Допоміжні функції =====
 const fmt = (n) => Math.round(n).toLocaleString("uk-UA") + " грн";

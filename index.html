@@ -17,6 +17,7 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z" fill="currentColor"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.2 3.6a.5.5 0 01-.8-.4V16h0A2.5 2.5 0 014 13.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 8.5h8M8 11.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -32,7 +33,7 @@
         <a href="#faq">Питання</a>
         <a href="#contacts">Контакти</a>
       </nav>
-      <a class="header-phone" href="tel:+380000000000">+380 00 000 00 00</a>
+      <a class="header-phone" href="tel:+380000000000" data-contact="phone">+380 00 000 00 00</a>
       <a class="btn btn-primary btn-small header-cta" href="#booking">Записатися</a>
     </div>
   </header>
@@ -53,11 +54,15 @@
           </ul>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#booking">Записатися на ремонт</a>
-            <a class="hero-phone" href="tel:+380000000000">
+            <a class="hero-phone" href="tel:+380000000000" data-contact="phone">
               <svg aria-hidden="true"><use href="#i-phone"/></svg>
               <span>+380 00 000 00 00<small>Підтверджуємо запис за 15 хвилин</small></span>
             </a>
           </div>
+          <p class="hero-messengers">
+            <svg aria-hidden="true"><use href="#i-chat"/></svg>
+            <span>Не любите дзвонити? Напишіть у <a data-contact="telegram" href="https://t.me/+380000000000" target="_blank" rel="noopener">Telegram</a> або <a data-contact="viber" href="viber://chat?number=%2B380000000000">Viber</a></span>
+          </p>
         </div>
 
         <form class="ticket" id="calc" aria-labelledby="ticket-title">
@@ -219,7 +224,7 @@
       <div class="wrap split">
         <div class="split-head">
           <h2 class="section-title">Часті питання</h2>
-          <p class="section-sub">Не знайшли відповіді? Зателефонуйте — <a href="tel:+380000000000">+380 00 000 00 00</a>.</p>
+          <p class="section-sub">Не знайшли відповіді? Зателефонуйте — <a href="tel:+380000000000" data-contact="phone">+380 00 000 00 00</a>.</p>
         </div>
         <div class="faq">
           <details class="faq-item">
@@ -304,11 +309,19 @@
           <h2 class="section-title">Контакти</h2>
           <dl class="contact-list">
             <dt>Адреса</dt><dd>м. Хмельницький, вул. Прикладна, 47</dd>
-            <dt>Телефон</dt><dd><a href="tel:+380000000000">+380 00 000 00 00</a></dd>
+            <dt>Телефон</dt><dd><a href="tel:+380000000000" data-contact="phone">+380 00 000 00 00</a></dd>
+            <dt>Месенджери</dt><dd><a data-contact="telegram" href="https://t.me/+380000000000" target="_blank" rel="noopener">Telegram</a>, <a data-contact="viber" href="viber://chat?number=%2B380000000000">Viber</a></dd>
             <dt>Графік</dt><dd>Пн–Сб 8:00–19:00, Нд — вихідний</dd>
           </dl>
         </div>
-        <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=Хмельницький" target="_blank" rel="noopener">Відкрити на карті</a>
+        <figure class="map">
+          <!-- loading="lazy": карта завантажується, лише коли користувач до неї догорне -->
+          <iframe
+            src="https://www.google.com/maps?q=%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D1%8C%D0%BA%D0%B8%D0%B9&z=13&output=embed"
+            title="Карта: розташування СТО «Гвинт» у Хмельницькому"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <figcaption><a href="https://www.google.com/maps/search/?api=1&query=Хмельницький" target="_blank" rel="noopener">Відкрити в Google Maps</a></figcaption>
+        </figure>
       </div>
     </section>
 
@@ -322,8 +335,11 @@
 
   <!-- Нижня панель на телефоні: дзвінок і запис завжди під рукою -->
   <div class="mobile-cta" id="mobile-cta">
-    <a class="mobile-cta-phone" href="tel:+380000000000" aria-label="Зателефонувати: +380 00 000 00 00">
+    <a class="mobile-cta-phone" href="tel:+380000000000" data-contact="phone" aria-label="Зателефонувати: +380 00 000 00 00">
       <svg aria-hidden="true"><use href="#i-phone"/></svg>
+    </a>
+    <a class="mobile-cta-phone" data-contact="telegram" href="https://t.me/+380000000000" target="_blank" rel="noopener" aria-label="Написати в Telegram">
+      <svg aria-hidden="true"><use href="#i-chat"/></svg>
     </a>
     <a class="btn btn-primary mobile-cta-book" id="mobile-book" href="#booking">Записатися<span id="cta-total"></span></a>
   </div>
