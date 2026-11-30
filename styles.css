@@ -438,7 +438,9 @@ a { color: inherit; }
   .map { flex-basis: auto; }
   .hero-messengers { order: 6; margin-top: 24px; font-size: 15px; align-items: flex-start; }
   .price-table td:nth-child(2), .price-table th:nth-child(2) { display: none; }
-  .segmented label { font-size: 13.5px; padding: 9px 2px; }
+  /* iPhone: довга назва «Мікроавтобус» отримує більше місця, ніж короткі */
+  .segmented { grid-template-columns: repeat(3, auto); gap: 2px; padding: 3px; }
+  .segmented label { font-size: 13px; padding: 9px 6px; white-space: nowrap; letter-spacing: -0.01em; }
   .ticket { padding: 22px 18px 20px; }
   .work-list { margin: 0 -8px; }
   .work-item { padding: 10px 8px; gap: 10px; font-size: 15px; }
@@ -470,6 +472,19 @@ a { color: inherit; }
 }
 
 /* ===== Менше руху: для тих, хто вимкнув анімації в системі ===== */
+@media (max-width: 360px) {
+  .segmented label { font-size: 12px; padding: 9px 4px; }
+}
+
+/* iOS Safari малює поле дати по-своєму й робить його ширшим за картку */
+@supports (-webkit-touch-callout: none) {
+  .field input[type="date"] {
+    -webkit-appearance: none; appearance: none;
+    display: block; min-width: 0; max-width: 100%; text-align: left;
+  }
+  .field input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
