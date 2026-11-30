@@ -76,6 +76,17 @@
             <div class="segmented" id="car-class"></div>
           </fieldset>
 
+          <fieldset class="mileage">
+            <legend>Пробіг авто</legend>
+            <div class="mileage-row">
+              <label class="sr-only" for="mileage">Пробіг, км</label>
+              <input id="mileage" type="text" inputmode="numeric" placeholder="Напр., 87 000" maxlength="9" autocomplete="off">
+              <span class="mileage-unit" aria-hidden="true">км</span>
+              <button type="submit" class="btn btn-ghost mileage-btn">Підібрати ТО</button>
+            </div>
+            <p class="mileage-note" id="mileage-note" aria-live="polite">Або позначте роботи вручну.</p>
+          </fieldset>
+
           <fieldset>
             <legend>Роботи</legend>
             <ul class="work-list" id="work-list"></ul>

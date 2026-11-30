@@ -1,13 +1,14 @@
 // ===== Дані: змінюйте тут, сторінка оновиться сама =====
 // Ціни демонстраційні: за роботу на легковому авто, без запчастин.
+// every — орієнтовний інтервал у км для калькулятора ТО (null = не залежить від пробігу)
 const SERVICES = [
-  { id: "diag",   name: "Комп'ютерна діагностика",        time: "30 хв",  price: 500 },
-  { id: "oil",    name: "Заміна мастила й фільтра",        time: "40 хв",  price: 450 },
-  { id: "pads",   name: "Заміна гальмівних колодок (вісь)", time: "1 год",  price: 700 },
-  { id: "align",  name: "Розвал-сходження",                time: "1 год",  price: 800 },
-  { id: "tires",  name: "Шиномонтаж (комплект)",           time: "40 хв",  price: 900 },
-  { id: "susp",   name: "Діагностика ходової",             time: "30 хв",  price: 400 },
-  { id: "to",     name: "Планове ТО",                      time: "2 год",  price: 1500 },
+  { id: "diag",   name: "Комп'ютерна діагностика",        time: "30 хв",  price: 500,  every: 30000 },
+  { id: "oil",    name: "Заміна мастила й фільтра",        time: "40 хв",  price: 450,  every: 10000 },
+  { id: "pads",   name: "Заміна гальмівних колодок (вісь)", time: "1 год",  price: 700,  every: 40000 },
+  { id: "align",  name: "Розвал-сходження",                time: "1 год",  price: 800,  every: 20000 },
+  { id: "tires",  name: "Шиномонтаж (комплект)",           time: "40 хв",  price: 900,  every: null },
+  { id: "susp",   name: "Діагностика ходової",             time: "30 хв",  price: 400,  every: 20000 },
+  { id: "to",     name: "Планове ТО",                      time: "2 год",  price: 1500, every: null },
 ];
 
 // Коефіцієнт до ціни залежно від типу авто
@@ -155,6 +156,44 @@ function plural(n, [one, few, many]) {
 }
 
 $("#calc").addEventListener("change", updateTicket);
+
+// ===== Калькулятор ТО за пробігом =====
+const TO_STEP = 10000; // ТО проходять кожні 10 000 км
+
+function pickByMileage() {
+  const input = $("#mileage");
+  const note = $("#mileage-note");
+  const km = Number(input.value.replace(/\D/g, "")); // «87 000» → 87000
+
+  if (!km || km < 500 || km > 1500000) {
+    note.textContent = "Вкажіть пробіг у кілометрах, наприклад 87 000.";
+    note.classList.add("is-error");
+    input.focus();
+    return;
+  }
+  note.classList.remove("is-error");
+
+  // Найближче ТО: округлюємо пробіг угору до кратного 10 000 (87 000 → 90 000)
+  const milestone = Math.ceil(km / TO_STEP) * TO_STEP;
+  // Робота потрібна, якщо пробіг ТО ділиться на її інтервал без остачі
+  const due = SERVICES.filter((s) => s.every && milestone % s.every === 0);
+
+  document.querySelectorAll('input[name="work"]').forEach((box) => {
+    box.checked = due.some((s) => s.id === box.value);
+  });
+  updateTicket();
+
+  const kmText = milestone.toLocaleString("uk-UA");
+  const list = due.map((s) => s.name.toLowerCase()).join(", ");
+  note.textContent = `Найближче ТО — ${kmText} км: ${list}. Це орієнтовний регламент: точні інтервали для вашого авто — у сервісній книжці.`;
+}
+
+// Кнопка має type="submit", тож Enter у полі пробігу теж запускає підбір.
+// preventDefault() зупиняє стандартну відправку форми, яка перезавантажила б сторінку.
+$("#calc").addEventListener("submit", (e) => {
+  e.preventDefault();
+  pickByMileage();
+});
 updateTicket();
 
 // Кнопка «Записатися з цим нарядом» переносить роботи у форму.
